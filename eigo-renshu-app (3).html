@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>バルセロナへ行こう! 英語れんしゅうアプリ</title>
+<style>
+  :root{
+    --sea:#1E6F9F; --sea-dark:#15547A; --sun:#FFC93C; --coral:#FF7B54;
+    --cream:#FDF6E9; --navy:#1D3557; --green:#3CB371; --card:#FFFFFF;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; background:var(--cream); color:var(--navy);
+    font-family:'Hiragino Maru Gothic ProN','M PLUS Rounded 1c','Yu Gothic',sans-serif;
+    min-height:100vh; display:flex; flex-direction:column;
+  }
+  header{
+    background:linear-gradient(135deg,var(--sea) 0%,var(--sea-dark) 100%);
+    color:#fff; padding:14px 16px 10px; text-align:center;
+  }
+  header h1{margin:0; font-size:1.15rem; letter-spacing:.02em;}
+  header .sub{font-size:.75rem; opacity:.85; margin-top:2px;}
+  .mode-row{display:flex; gap:8px; justify-content:center; margin-top:10px;}
+  .mode-btn{
+    border:none; border-radius:999px; padding:8px 18px; font-size:.95rem; font-weight:bold;
+    background:rgba(255,255,255,.2); color:#fff; cursor:pointer; font-family:inherit;
+  }
+  .mode-btn.active{background:var(--sun); color:var(--navy);}
+  nav{display:flex; background:#fff; border-bottom:3px solid var(--sun);}
+  nav button{
+    flex:1; border:none; background:none; padding:12px 4px; font-size:.85rem; font-weight:bold;
+    color:#8a8a8a; cursor:pointer; font-family:inherit;
+  }
+  nav button.active{color:var(--sea); border-bottom:4px solid var(--coral); margin-bottom:-3px;}
+  main{flex:1; padding:16px; max-width:560px; margin:0 auto; width:100%;}
+  .card{
+    background:var(--card); border-radius:20px; padding:20px 16px;
+    box-shadow:0 4px 14px rgba(29,53,87,.10); margin-bottom:14px; text-align:center;
+  }
+  .phrase-en{font-size:1.5rem; font-weight:bold; color:var(--navy); margin:6px 0;}
+  .phrase-ja{font-size:.95rem; color:#666; margin-bottom:14px;}
+  .big-btn{
+    display:inline-flex; align-items:center; gap:8px; justify-content:center;
+    border:none; border-radius:16px; padding:14px 20px; font-size:1.05rem; font-weight:bold;
+    cursor:pointer; font-family:inherit; margin:5px; min-width:130px;
+  }
+  .btn-listen{background:var(--sea); color:#fff;}
+  .btn-speak{background:var(--coral); color:#fff;}
+  .btn-speak.recording{background:#d63031; animation:pulse 1s infinite;}
+  @keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+  .result{min-height:60px; margin-top:12px; font-size:1.05rem; font-weight:bold;}
+  .result .heard{font-size:.8rem; color:#888; font-weight:normal; margin-top:4px;}
+  .ok{color:var(--green);} .ng{color:var(--coral);}
+  .nav-phrase{display:flex; justify-content:space-between; align-items:center; margin-top:4px;}
+  .nav-phrase button{
+    border:none; background:var(--sun); color:var(--navy); font-weight:bold;
+    border-radius:12px; padding:10px 16px; font-size:.9rem; cursor:pointer; font-family:inherit;
+  }
+  .nav-phrase button:disabled{opacity:.3;}
+  .counter{font-size:.85rem; color:#888;}
+  .manual-row{margin-top:8px;}
+  .manual-row button{
+    border:2px solid var(--sea); background:#fff; color:var(--sea); border-radius:12px;
+    padding:8px 14px; font-size:.85rem; font-weight:bold; cursor:pointer; font-family:inherit; margin:3px;
+  }
+  /* Quiz */
+  .quiz-options{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;}
+  .quiz-opt{
+    border:3px solid #eee; background:#fff; border-radius:18px; padding:16px 6px;
+    font-size:2.4rem; cursor:pointer; font-family:inherit; transition:transform .1s;
+  }
+  .quiz-opt:active{transform:scale(.95);}
+  .quiz-opt .lbl{display:block; font-size:.7rem; color:#999; margin-top:4px;}
+  .quiz-opt.correct{border-color:var(--green); background:#eafff0;}
+  .quiz-opt.wrong{border-color:var(--coral); background:#fff0ec;}
+  .score-line{font-size:.9rem; color:#666; margin-top:10px;}
+  /* Stickers */
+  .passport{
+    background:linear-gradient(160deg,#fff 0%,#fdf1d7 100%);
+    border:3px dashed var(--sun); border-radius:20px; padding:18px; text-align:center;
+  }
+  .sticker-grid{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:12px;}
+  .sticker{
+    width:64px; height:64px; border-radius:50%; background:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:2rem;
+    box-shadow:0 3px 8px rgba(0,0,0,.12); border:2px solid var(--sun);
+  }
+  .sticker.empty{opacity:.25; border-style:dotted;}
+  .note{font-size:.75rem; color:#999; margin-top:10px; line-height:1.5;}
+  .hidden{display:none;}
+  .celebrate{font-size:2.2rem; animation:pop .4s;}
+  @keyframes pop{0%{transform:scale(0);}80%{transform:scale(1.2);}100%{transform:scale(1);}}
+</style>
+</head>
+<body>
+<header>
+  <h1>&#127466;&#127480; バルセロナへ行こう! 英語れんしゅう &#9992;&#65039;</h1>
+  <div class="sub">サマースクールまでに「言える!」をふやそう</div>
+  <div class="mode-row">
+    <button class="mode-btn" id="modeD" onclick="setMode('D')">おねえちゃん(小6)</button>
+    <button class="mode-btn" id="modeS" onclick="setMode('S')">おとうと(小3)</button>
+  </div>
+</header>
+
+<nav>
+  <button id="tabPhrase" class="active" onclick="showTab('phrase')">&#128483;&#65039; フレーズ練習</button>
+  <button id="tabQuiz" onclick="showTab('quiz')">&#128066; 教室クイズ</button>
+  <button id="tabSticker" onclick="showTab('sticker')">&#11088; ステッカー</button>
+</nav>
+
+<main>
+  <!-- Phrase practice -->
+  <section id="secPhrase">
+    <div class="card">
+      <div class="counter" id="phraseCounter"></div>
+      <div class="phrase-en" id="phraseEn"></div>
+      <div class="phrase-ja" id="phraseJa"></div>
+      <button class="big-btn btn-listen" onclick="playPhrase()">&#128266; きく</button>
+      <button class="big-btn btn-speak" id="speakBtn" onclick="startListen()">&#127908; 言ってみる</button>
+      <div style="margin-top:4px;">
+        <button id="speedBtn" onclick="toggleSpeed()" style="border:2px solid var(--sun);background:#fff;color:var(--navy);border-radius:999px;padding:6px 14px;font-size:.8rem;font-weight:bold;cursor:pointer;font-family:inherit;">&#128007; ふつう</button>
+        <button onclick="changeVoice()" style="border:2px solid var(--sea);background:#fff;color:var(--sea);border-radius:999px;padding:6px 14px;font-size:.8rem;font-weight:bold;cursor:pointer;font-family:inherit;">&#128483;&#65039; 声をかえる</button>
+      </div>
+      <div class="result" id="phraseResult"></div>
+      <div class="manual-row hidden" id="manualRow">
+        <div style="font-size:.8rem;color:#888;margin-bottom:4px;">おうちの人がチェック:</div>
+        <button onclick="manualPass()">&#11088; 言えた!</button>
+        <button onclick="tryAgainMsg()">&#128260; もう一回</button>
+      </div>
+      <div class="nav-phrase">
+        <button id="prevBtn" onclick="movePhrase(-1)">&#9664; まえ</button>
+        <button id="nextBtn" onclick="movePhrase(1)">つぎ &#9654;</button>
+      </div>
+    </div>
+    <div class="note">&#128161; コツ: まず「きく」を2回おして、まねして言ってみよう。ゆっくりで大丈夫!</div>
+  </section>
+
+  <!-- Classroom quiz -->
+  <section id="secQuiz" class="hidden">
+    <div class="card">
+      <div style="font-size:.9rem;color:#666;">先生の言葉をきいて、正しい動きをえらぼう!</div>
+      <button class="big-btn btn-listen" style="margin-top:10px;" onclick="playQuiz()">&#128266; もんだいを きく</button>
+      <div class="quiz-options" id="quizOptions"></div>
+      <div class="result" id="quizResult"></div>
+      <div class="score-line" id="quizScore"></div>
+    </div>
+    <div class="note">&#127891; これは本物の先生が教室でよく言う言葉だよ。体をうごかしながら覚えよう!</div>
+  </section>
+
+  <!-- Stickers -->
+  <section id="secSticker" class="hidden">
+    <div class="passport">
+      <div style="font-weight:bold;font-size:1.05rem;">&#128215; バルセロナ・パスポート</div>
+      <div style="font-size:.8rem;color:#a08030;margin-top:2px;">フレーズが言えたらステッカーがもらえる!</div>
+      <div class="sticker-grid" id="stickerGrid"></div>
+      <div class="note">※このページを閉じるとステッカーはリセットされます。1日のれんしゅうの中で集めてね。</div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ---------- Data ----------
+const PHRASES_COMMON = [
+  {en:"Hello! Nice to meet you.", ja:"こんにちは!はじめまして", keys:["hello","nice","meet"]},
+  {en:"My name is ...", ja:"わたしの名前は…です(自分の名前を言おう)", keys:["my","name"]},
+  {en:"I'm from Japan.", ja:"日本から来ました", keys:["from","japan"]},
+  {en:"Thank you!", ja:"ありがとう!", keys:["thank","you"]},
+  {en:"Toilet, please.", ja:"トイレに行きたいです", keys:["toilet","please"]},
+  {en:"Can you help me?", ja:"手伝ってくれますか?", keys:["help","me"]},
+  {en:"I don't understand.", ja:"わかりません", keys:["don't","understand"]},
+  {en:"Once more, please.", ja:"もう一回お願いします", keys:["once","more","please"]}
+];
+const PHRASES_D_EXTRA = [
+  {en:"Excuse me, where is the classroom?", ja:"すみません、教室はどこですか?", keys:["excuse","where","classroom"]},
+  {en:"Can I play with you?", ja:"いっしょに遊んでもいい?", keys:["can","play","with","you"]}
+];
+const QUIZ = [
+  {en:"Sit down, please.", emoji:"\u{1FA91}", ja:"すわる"},
+  {en:"Stand up.", emoji:"\u{1F9CD}", ja:"立つ"},
+  {en:"Open your book.", emoji:"\u{1F4D6}", ja:"本をひらく"},
+  {en:"Close your book.", emoji:"\u{1F4D5}", ja:"本をとじる"},
+  {en:"Raise your hand.", emoji:"\u270B", ja:"手をあげる"},
+  {en:"Line up, please.", emoji:"\u{1F6B6}", ja:"ならぶ"},
+  {en:"Listen carefully.", emoji:"\u{1F442}", ja:"よくきく"},
+  {en:"Wash your hands.", emoji:"\u{1F9FC}", ja:"手をあらう"},
+  {en:"Time for lunch!", emoji:"\u{1F37D}\uFE0F", ja:"お昼ごはん"},
+  {en:"Let's go outside.", emoji:"\u{1F333}", ja:"外に行く"}
+];
+const STICKER_POOL = ["\u2600\uFE0F","\u26BD","\u{1F3D6}\uFE0F","\u{1F98B}","\u{1F34A}","\u{1F3A8}","\u{1F680}","\u{1F31F}","\u{1F42C}","\u{1F3C6}"];
+
+// ---------- State (in-memory) ----------
+let mode = 'S';            // D=小6, S=小3
+let phrases = [];
+let idx = 0;
+let stickers = 0;
+let passed = new Set();
+let quizIdx = -1, quizCorrect = 0, quizTotal = 0;
+let ukVoice = null;
+
+// ---------- Voice ----------
+let voiceList = [], voiceIdx = 0;
+function pickVoice(){
+  const vs = speechSynthesis.getVoices();
+  const gb = vs.filter(v=>v.lang==="en-GB");
+  const en = vs.filter(v=>v.lang && v.lang.startsWith("en") && v.lang!=="en-GB");
+  const fem = /female|Kate|Serena|Sonia|Libby|Martha|Stephanie|Susan|Karen|Moira|Fiona|Tessa/i;
+  voiceList = gb.filter(v=>fem.test(v.name))
+    .concat(gb.filter(v=>!fem.test(v.name)))
+    .concat(en.filter(v=>fem.test(v.name)))
+    .concat(en.filter(v=>!fem.test(v.name)));
+  if(voiceIdx >= voiceList.length) voiceIdx = 0;
+  ukVoice = voiceList[voiceIdx] || null;
+}
+function changeVoice(){
+  pickVoice();
+  if(voiceList.length < 2){
+    speak("Hello! Nice to meet you.");
+    return;
+  }
+  voiceIdx = (voiceIdx + 1) % voiceList.length;
+  ukVoice = voiceList[voiceIdx];
+  speak("Hello! Nice to meet you.");
+}
+speechSynthesis.onvoiceschanged = pickVoice;
+pickVoice();
+
+const IS_IOS = /iPad|iPhone/.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let slowMode = false;
+function toggleSpeed(){
+  slowMode = !slowMode;
+  const b = document.getElementById('speedBtn');
+  b.textContent = slowMode ? "\u{1F422} ゆっくり" : "\u{1F407} ふつう";
+}
+function speak(text, rate){
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  if(ukVoice) u.voice = ukVoice;
+  u.lang = "en-GB";
+  // iOSはrateの解釈が極端なので別スケールにする
+  if(rate){ u.rate = IS_IOS ? Math.max(rate, 0.95) : rate; }
+  else if(IS_IOS){ u.rate = slowMode ? 0.9 : 1.0; }
+  else { u.rate = slowMode ? 0.78 : 0.95; }
+  speechSynthesis.speak(u);
+}
+
+// ---------- Mode / Tabs ----------
+function setMode(m){
+  mode = m;
+  document.getElementById('modeD').classList.toggle('active', m==='D');
+  document.getElementById('modeS').classList.toggle('active', m==='S');
+  phrases = m==='D' ? PHRASES_COMMON.concat(PHRASES_D_EXTRA) : PHRASES_COMMON.slice();
+  idx = 0; passed = new Set(); stickers = 0;
+  quizIdx=-1; quizCorrect=0; quizTotal=0;
+  renderPhrase(); renderStickers(); resetQuizUI();
+}
+function showTab(t){
+  ['phrase','quiz','sticker'].forEach(x=>{
+    document.getElementById('sec'+x[0].toUpperCase()+x.slice(1)).classList.toggle('hidden', x!==t);
+    document.getElementById('tab'+x[0].toUpperCase()+x.slice(1)).classList.toggle('active', x===t);
+  });
+  if(t==='sticker') renderStickers();
+}
+
+// ---------- Phrase practice ----------
+function renderPhrase(){
+  const p = phrases[idx];
+  document.getElementById('phraseCounter').textContent = (idx+1)+" / "+phrases.length + (passed.has(idx)?"  \u2B50":"");
+  document.getElementById('phraseEn').textContent = p.en;
+  document.getElementById('phraseJa').textContent = p.ja;
+  document.getElementById('phraseResult').innerHTML = "";
+  document.getElementById('prevBtn').disabled = idx===0;
+  document.getElementById('nextBtn').disabled = idx===phrases.length-1;
+  document.getElementById('manualRow').classList.add('hidden');
+}
+function playPhrase(){ speak(phrases[idx].en); }
+function movePhrase(d){ idx = Math.min(Math.max(idx+d,0), phrases.length-1); renderPhrase(); }
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let activeRec = null, recBuf = "", recTimer = null, recErrored = false;
+
+function srFallback(msg){
+  document.getElementById('phraseResult').innerHTML =
+    '<span style="font-size:.85rem;color:#888;">'+msg+'</span>';
+  document.getElementById('manualRow').classList.remove('hidden');
+}
+
+function finishListen(){
+  // iPadはstop()してもonendが来ないことがあるので、待たずに自力で終了処理する
+  clearTimeout(recTimer);
+  const rec = activeRec;
+  if(!rec) return;
+  activeRec = null;
+  rec.onend = null; rec.onerror = null; rec.onresult = null;
+  try{ rec.stop(); }catch(e){}
+  try{ rec.abort(); }catch(e){}
+  resetSpeakBtn();
+  if(recBuf.trim()){
+    judge(recBuf.toLowerCase());
+  }else{
+    document.getElementById('phraseResult').innerHTML = '<span class="ng">きこえなかった… もう一回!</span>';
+    document.getElementById('manualRow').classList.remove('hidden');
+  }
+}
+
+function startListen(){
+  // 2回目のタップで強制終了して判定
+  if(activeRec){ finishListen(); return; }
+  if(!SR){
+    srFallback('このブラウザは自動チェックに対応していないよ。声に出して言ったら、おうちの人にチェックしてもらおう!');
+    return;
+  }
+  if(!window.isSecureContext){
+    srFallback('ファイルから直接開くとマイクが使えないよ。公開リンク(httpsのアドレス)から開くと使えます。今日は、おうちの人チェックでOK!');
+    return;
+  }
+  const btn = document.getElementById('speakBtn');
+  const rec = new SR();
+  activeRec = rec; recBuf = ""; recErrored = false;
+  rec.lang = "en-GB";
+  rec.interimResults = true;   // iPadは途中経過で結果が届くため必須
+  rec.continuous = false;
+  rec.maxAlternatives = 1;
+  btn.classList.add('recording'); btn.innerHTML = "&#128308; きいてるよ…(タップで終了)";
+  document.getElementById('phraseResult').innerHTML =
+    '<span style="font-size:.8rem;color:#888;">フレーズを言ったら、もう一回ボタンをタップしてね</span>';
+  rec.onresult = e=>{
+    let t = "";
+    for(let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + " ";
+    recBuf = t;
+    // 聞き取れた言葉をリアルタイム表示(マイクが生きているかの確認にもなる)
+    document.getElementById('phraseResult').innerHTML =
+      '<span style="font-size:.95rem;color:var(--sea);">&#128066; ' + t + '</span>';
+  };
+  rec.onerror = (e)=>{
+    recErrored = true;
+    if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){
+      srFallback('マイクが使えない設定みたい。iPadなら「設定→Siriと検索」と「設定→一般→キーボード→音声入力」をオンにしてね。今日は、おうちの人チェックでOK!');
+    }else if(e.error === 'network'){
+      srFallback('ネットワークの都合で自動チェックが使えないみたい。おうちの人チェックに切りかえよう!');
+    }else if(e.error !== 'aborted' && e.error !== 'no-speech'){
+      srFallback('きこえなかった… もう一回ためしてみよう!');
+    }else{
+      recErrored = false; // no-speech等はonendで通常処理
+    }
+  };
+  rec.onend = ()=>{
+    clearTimeout(recTimer);
+    activeRec = null;
+    resetSpeakBtn();
+    if(recErrored) return;
+    if(recBuf.trim()){
+      judge(recBuf.toLowerCase());
+    }else{
+      document.getElementById('phraseResult').innerHTML = '<span class="ng">きこえなかった… もう一回!</span>';
+      document.getElementById('manualRow').classList.remove('hidden');
+    }
+  };
+  rec.start();
+  // 8秒たったら自動で終了して判定
+  recTimer = setTimeout(finishListen, 8000);
+}
+function resetSpeakBtn(){
+  const btn = document.getElementById('speakBtn');
+  btn.classList.remove('recording'); btn.innerHTML = "&#127908; 言ってみる";
+}
+function judge(heard){
+  const p = phrases[idx];
+  const hits = p.keys.filter(k=>heard.includes(k.replace("'",""))||heard.includes(k)).length;
+  const passRate = hits / p.keys.length;
+  const res = document.getElementById('phraseResult');
+  if(passRate >= 0.5){
+    res.innerHTML = '<span class="ok celebrate">&#127881; すごい!言えたね!</span><div class="heard">きこえた言葉: '+heard+'</div>';
+    givePass();
+  }else{
+    res.innerHTML = '<span class="ng">おしい!もう一回きいてから言ってみよう</span><div class="heard">きこえた言葉: '+(heard||"(なし)")+'</div>';
+    document.getElementById('manualRow').classList.remove('hidden');
+  }
+}
+function manualPass(){
+  document.getElementById('phraseResult').innerHTML = '<span class="ok celebrate">&#127881; よく言えました!</span>';
+  document.getElementById('manualRow').classList.add('hidden');
+  givePass();
+}
+function tryAgainMsg(){
+  document.getElementById('phraseResult').innerHTML = '<span class="ng">もう一回「きく」をおして、まねしてみよう!</span>';
+}
+function givePass(){
+  if(!passed.has(idx)){ passed.add(idx); stickers = Math.min(stickers+1, STICKER_POOL.length); }
+  document.getElementById('phraseCounter').textContent = (idx+1)+" / "+phrases.length+"  \u2B50";
+}
+
+// ---------- Quiz ----------
+function resetQuizUI(){
+  document.getElementById('quizOptions').innerHTML = "";
+  document.getElementById('quizResult').innerHTML = "";
+  document.getElementById('quizScore').textContent = "";
+}
+function playQuiz(){
+  if(quizIdx === -1) nextQuiz(); else speak(QUIZ[quizIdx].en, 0.85);
+}
+function nextQuiz(){
+  quizIdx = Math.floor(Math.random()*QUIZ.length);
+  const answer = QUIZ[quizIdx];
+  const n = mode==='S' ? 3 : 4;
+  const opts = [answer];
+  while(opts.length<n){
+    const c = QUIZ[Math.floor(Math.random()*QUIZ.length)];
+    if(!opts.includes(c)) opts.push(c);
+  }
+  opts.sort(()=>Math.random()-0.5);
+  const box = document.getElementById('quizOptions');
+  box.innerHTML = "";
+  opts.forEach(o=>{
+    const b = document.createElement('button');
+    b.className = 'quiz-opt';
+    b.innerHTML = o.emoji + '<span class="lbl">?</span>';
+    b.onclick = ()=>answerQuiz(b, o, answer);
+    box.appendChild(b);
+  });
+  document.getElementById('quizResult').innerHTML = "";
+  speak(answer.en, 0.85);
+}
+function answerQuiz(btn, chosen, answer){
+  quizTotal++;
+  const res = document.getElementById('quizResult');
+  document.querySelectorAll('.quiz-opt').forEach(b=>b.onclick=null);
+  document.querySelectorAll('.quiz-opt .lbl').forEach((l,i)=>{});
+  if(chosen === answer){
+    quizCorrect++;
+    btn.classList.add('correct');
+    btn.querySelector('.lbl').textContent = answer.ja;
+    res.innerHTML = '<span class="ok celebrate">&#11088; せいかい! "'+answer.en+'"</span>';
+  }else{
+    btn.classList.add('wrong');
+    res.innerHTML = '<span class="ng">ざんねん! 正解は… "'+answer.en+'" ('+answer.ja+')</span>';
+  }
+  document.getElementById('quizScore').textContent = "せいせき: "+quizCorrect+" / "+quizTotal;
+  setTimeout(nextQuiz, 2200);
+}
+
+// ---------- Stickers ----------
+function renderStickers(){
+  const g = document.getElementById('stickerGrid');
+  g.innerHTML = "";
+  const total = phrases.length;
+  for(let i=0;i<total;i++){
+    const d = document.createElement('div');
+    d.className = 'sticker' + (i<stickers ? '' : ' empty');
+    d.textContent = i<stickers ? STICKER_POOL[i%STICKER_POOL.length] : "?";
+    g.appendChild(d);
+  }
+}
+
+// ---------- Init ----------
+setMode('S');
+</script>
+</body>
+</html>
